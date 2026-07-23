@@ -2,30 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>LLM Speedrun Summary</title>
+<title>LLM 2000-Step Speedrun Summary</title>
 
 <style>
 body{
     font-family:Arial,Helvetica,sans-serif;
-    margin:40px;
+    margin:40px auto;
+    max-width:1000px;
     line-height:1.6;
     color:#222;
+    background:#fafafa;
 }
 
-h1,h2{
+h1{
     color:#0b5394;
+    border-bottom:3px solid #0b5394;
+    padding-bottom:10px;
+}
+
+h2{
+    color:#0b5394;
+    margin-top:35px;
 }
 
 table{
-    border-collapse:collapse;
     width:100%;
-    margin:20px 0;
-}
-
-th,td{
-    border:1px solid #ccc;
-    padding:10px;
-    text-align:left;
+    border-collapse:collapse;
+    margin-top:15px;
+    margin-bottom:25px;
 }
 
 th{
@@ -33,15 +37,29 @@ th{
     color:white;
 }
 
-.section{
-    margin-bottom:35px;
+th,td{
+    border:1px solid #cccccc;
+    padding:10px;
+    text-align:left;
 }
 
-.code{
-    background:#f4f4f4;
-    padding:12px;
-    border-radius:6px;
-    font-family:monospace;
+.card{
+    background:white;
+    padding:18px;
+    border-radius:8px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    margin-bottom:25px;
+}
+
+.good{
+    color:green;
+    font-weight:bold;
+}
+
+code{
+    background:#eeeeee;
+    padding:2px 5px;
+    border-radius:4px;
 }
 </style>
 
@@ -49,132 +67,164 @@ th{
 
 <body>
 
-<h1>LLM - 2,000 Step Speedrun</h1>
+<h1>LLM – 2,000 Step Speedrun Summary</h1>
+
+<div class="card">
 
 <p>
-This report summarizes the modifications made to the provided GPT language model
-under the assignment constraints.
+
+This submission improves the provided GPT language model while satisfying all assignment constraints:
+
 </p>
 
-<div class="section">
-
-<h2>Assignment Constraints</h2>
-
 <ul>
+
 <li>Maximum 2,000 optimizer steps</li>
 <li>CPU-only training</li>
-<li>Maximum 2 million parameters</li>
+<li>Fewer than 2 million trainable parameters</li>
 <li>No pretrained models</li>
+
 </ul>
+
+<p>
+
+Rather than increasing model size, the work focused on improving optimization, regularization and training strategy to obtain better performance within the fixed training budget.
+
+</p>
 
 </div>
 
-<div class="section">
+<h2>Model Architecture</h2>
 
-<h2>Final Configuration</h2>
+<div class="card">
+
+<table>
+
+<tr><th>Component</th><th>Configuration</th></tr>
+
+<tr><td>Architecture</td><td>Decoder-only GPT (starter architecture)</td></tr>
+<tr><td>Transformer Layers</td><td>4</td></tr>
+<tr><td>Attention Heads</td><td>4</td></tr>
+<tr><td>Embedding Dimension</td><td>160</td></tr>
+<tr><td>Context Length</td><td>128</td></tr>
+<tr><td>Tokenizer</td><td>Provided byte-level tokenizer</td></tr>
+<tr><td>Total Parameters</td><td>1,298,880</td></tr>
+
+</table>
+
+</div>
+
+<h2>Final Training Configuration</h2>
+
+<div class="card">
 
 <table>
 
 <tr><th>Component</th><th>Final Choice</th></tr>
 
-<tr><td>Architecture</td><td>Provided GPT baseline</td></tr>
-
-<tr><td>Parameters</td><td>1,298,880</td></tr>
-
 <tr><td>Optimizer</td><td>AdamW</td></tr>
-
 <tr><td>Learning Rate</td><td>1e-3</td></tr>
-
 <tr><td>Batch Size</td><td>32</td></tr>
-
-<tr><td>Warmup</td><td>100 Steps</td></tr>
-
-<tr><td>Weight Decay</td><td>0.01</td></tr>
-
-<tr><td>Gradient Clipping</td><td>1.0</td></tr>
-
-<tr><td>Weight Tying</td><td>Enabled</td></tr>
-
 <tr><td>Training Steps</td><td>2000</td></tr>
-
-<tr><td>Final BPB</td><td><b>1.9474</b></td></tr>
+<tr><td>Weight Decay</td><td>0.01</td></tr>
+<tr><td>Selective Weight Decay</td><td>Enabled</td></tr>
+<tr><td>Gradient Clipping</td><td>max_norm = 1.0</td></tr>
+<tr><td>Linear Warmup</td><td>100 steps</td></tr>
+<tr><td>Embedding / Output Weight Tying</td><td>Enabled</td></tr>
+<tr><td>Final Development BPB</td><td class="good">1.9474</td></tr>
 
 </table>
 
 </div>
 
-<div class="section">
+<h2>Experiment Summary (RUNLOG)</h2>
 
-<h2>Experiment History</h2>
+<div class="card">
 
 <table>
 
 <tr>
+
 <th>Run</th>
 <th>Experiment</th>
-<th>BPB</th>
+<th>Development BPB</th>
+
 </tr>
 
 <tr><td>1</td><td>Baseline</td><td>2.3718</td></tr>
 <tr><td>2</td><td>AdamW + Weight Tying + Weight Decay + Gradient Clipping + Higher LR</td><td>2.2704</td></tr>
-<tr><td>3</td><td>Cosine Scheduler</td><td>2.3142</td></tr>
-<tr><td>4</td><td>Reduced Initialization Std</td><td>2.3431</td></tr>
-<tr><td>5</td><td>Linear Warmup</td><td>2.2521</td></tr>
+<tr><td>3</td><td>Cosine Learning Rate Scheduler</td><td>2.3142</td></tr>
+<tr><td>4</td><td>Reduced Initialization Standard Deviation</td><td>2.3431</td></tr>
+<tr><td>5</td><td>100-Step Linear Warmup</td><td>2.2521</td></tr>
 <tr><td>6</td><td>Selective Weight Decay</td><td>2.2438</td></tr>
 <tr><td>7</td><td>Batch Size = 16</td><td>2.0863</td></tr>
 <tr><td>8</td><td>Batch Size = 24</td><td>1.9970</td></tr>
-<tr><td>9</td><td>Batch Size = 32</td><td><b>1.9474</b></td></tr>
+<tr><td>9</td><td>Batch Size = 32</td><td class="good">1.9474</td></tr>
 
 </table>
 
-</div>
-
-<div class="section">
-
-<h2>Observations</h2>
-
-<ul>
-
-<li>Optimization changes produced larger gains than architectural modifications.</li>
-
-<li>AdamW consistently outperformed the original optimizer.</li>
-
-<li>Linear warmup improved early-stage convergence.</li>
-
-<li>Applying weight decay selectively improved generalization.</li>
-
-<li>Increasing the batch size produced the largest overall improvement.</li>
-
-<li>Cosine scheduling and reduced initialization variance both degraded performance and were discarded.</li>
-
-</ul>
-
-</div>
-
-<div class="section">
-
-<h2>Final Outcome</h2>
-
 <p>
 
-Starting from a baseline BPB of <b>2.3718</b>, the final model achieved
-<b>1.9474 BPB</b>, representing a substantial improvement while remaining within
-all assignment constraints.
+The largest improvements came from optimizer changes and increasing the batch size. Experiments involving cosine learning-rate scheduling and reduced initialization scale were evaluated but discarded because they produced worse development BPB.
 
 </p>
 
 </div>
 
-<div class="section">
+<h2>Summary of NOTES</h2>
 
-<h2>AI Assistance Disclosure</h2>
+<div class="card">
 
 <p>
 
-Generative AI was used as a brainstorming and documentation aid during development.
-All experiments were selected, executed, evaluated, and accepted or rejected based
-on their measured performance. The final implementation and submitted checkpoint
-correspond to the best experimentally validated configuration.
+The final configuration retained the original GPT architecture and improved the training procedure rather than increasing model capacity. AdamW, linear warmup, selective weight decay, gradient clipping and embedding/output weight tying collectively improved optimization stability. Increasing the batch size produced the largest individual improvement while remaining within the assignment constraints. The final checkpoint achieved the best development BPB among all experiments.
+
+</p>
+
+</div>
+
+<h2>Why This Configuration Was Selected</h2>
+
+<div class="card">
+
+<p>
+
+The final model achieved the lowest development BPB (<strong>1.9474</strong>) across all experiments while satisfying every assignment constraint. Every modification was retained only if it produced a measurable improvement, and changes that degraded performance were reverted. This resulted in a reproducible training configuration that significantly outperformed the original baseline without increasing the model size.
+
+</p>
+
+</div>
+
+<h2>Human and AI Contribution</h2>
+
+<div class="card">
+
+<p>
+
+Generative AI was used to assist with brainstorming optimization ideas, reviewing code changes, explaining machine learning concepts and helping prepare documentation. The human contributor implemented the modifications, executed every training run, evaluated the development BPB after each experiment, decided which changes to keep or discard, selected the final checkpoint and verified that the submission satisfied the assignment constraints.
+
+</p>
+
+</div>
+
+<h2>Final Result</h2>
+
+<div class="card">
+
+<table>
+
+<tr><th>Metric</th><th>Value</th></tr>
+
+<tr><td>Baseline Development BPB</td><td>2.3718</td></tr>
+<tr><td>Final Development BPB</td><td class="good">1.9474</td></tr>
+<tr><td>Total Parameters</td><td>1,298,880</td></tr>
+<tr><td>Training Steps</td><td>2000</td></tr>
+
+</table>
+
+<p>
+
+The submitted checkpoint represents the best-performing configuration obtained during experimentation and improves substantially over the provided baseline while remaining fully compliant with the assignment requirements.
 
 </p>
 
